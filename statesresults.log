@@ -1,0 +1,84 @@
+----------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/troyhorton/Downloads/janpaper/statesresults.log
+  log type:  text
+ opened on:  15 Jan 2026, 08:35:41
+
+. *1 Import CSV
+. import delimited "states.csv", clear
+(encoding automatically selected: ISO-8859-1)
+(14 vars, 52 obs)
+
+. 
+. * Destring variables
+. destring uninsuredrate2010, ignore ("%") replace
+uninsuredrate2010: character % removed; replaced as double
+
+. destring uninsuredrate2015, ignore ("%") replace
+uninsuredrate2015: character % removed; replaced as double
+
+. destring uninsuredratechange20102015, ignore ("%") replace
+uninsuredratechange20102015: character % removed; replaced as double
+
+. 
+. *RENAME VARIABLES
+. rename uninsuredrate2010 rate2010
+
+. rename uninsuredrate2015 rate2015
+
+. 
+. *reshape from wide to long
+. reshape long rate, i(state) j(year)
+(j = 2010 2015)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations               52   ->   104         
+Number of variables                  14   ->   14          
+j variable (2 values)                     ->   year
+xij variables:
+                      rate2010 rate2015   ->   rate
+-----------------------------------------------------------------------------
+
+. 
+. *Define DiD variables
+. gen post = (year==2015)
+
+. gen treated = (statemedicaidexpansion2016=="True")
+
+. 
+. *Define DiD interaction 
+. gen did= treated * post
+
+. 
+. 
+. *REGRESSION
+. reg rate treated post did, robust
+
+Linear regression                               Number of obs     =        104
+                                                F(3, 100)         =      30.25
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.4528
+                                                Root MSE          =     3.4372
+
+------------------------------------------------------------------------------
+             |               Robust
+        rate | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     treated |  -2.314375   1.111887    -2.08   0.040    -4.520327   -.1084233
+        post |      -4.79   .9855958    -4.86   0.000    -6.745394   -2.834606
+         did |   -1.06625   1.338596    -0.80   0.428    -3.721987    1.589487
+       _cons |     15.605   .8153482    19.14   0.000     13.98737    17.22263
+------------------------------------------------------------------------------
+
+. 
+. 
+. 
+. 
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/troyhorton/Downloads/janpaper/statesresults.log
+  log type:  text
+ closed on:  15 Jan 2026, 08:35:41
+----------------------------------------------------------------------------------
